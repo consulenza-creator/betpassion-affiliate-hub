@@ -222,6 +222,14 @@ export interface StatementRow {
   note: string | null;
 }
 
+// Compensi visti dall'affiliato: come il prospetto, senza note interne ne' id dell'accordo
+export type MyStatementRow = Omit<StatementRow, "dealId" | "note">;
+
+export interface MyCommissions {
+  dataUpTo: string | null;
+  months: { month: string; partial: boolean; rows: MyStatementRow[] }[];
+}
+
 export interface Statement {
   month: string;
   dataUpTo: string | null;
