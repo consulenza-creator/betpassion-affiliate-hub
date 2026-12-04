@@ -1,5 +1,9 @@
 import { api } from "./api";
-import type { DealInput, DealItem, Statement } from "../types";
+import type { DealInput, DealItem, MyCommissions, Statement } from "../types";
+
+export function fetchMyCommissions(): Promise<MyCommissions> {
+  return api.get<MyCommissions>("/my-commissions");
+}
 
 export function fetchDeals(): Promise<DealItem[]> {
   return api.get<DealItem[]>("/deals");

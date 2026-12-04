@@ -25,6 +25,10 @@ export function updateAdminUser(
   return api.patch(`/admin/users/${id}`, data);
 }
 
+export function deleteAdminUser(id: string): Promise<{ deleted: boolean }> {
+  return api.delete(`/admin/users/${id}`);
+}
+
 export function resetAdminUserPassword(id: string): Promise<{ temporaryPassword: string }> {
   return api.post(`/admin/users/${id}/reset-password`);
 }
