@@ -9,6 +9,7 @@ import {
   createAdminUser,
   updateAdminUser,
   resetAdminUserPassword,
+  deleteAdminUser,
 } from "../lib/admin";
 import type { AccessSelection, AdminNetworkOptions, AdminUser, UserRole } from "../types";
 
@@ -268,6 +269,28 @@ export function TeamManagement() {
     }
   }
 
+  async function changeRole(u: AdminUser, newRole: UserRole) {
+    if (newRole === u.role) return;
+    setError(null);
+    try {
+      await updateAdminUser(u.id, { role: newRole });
+      await load();
+    } catch (err) {
+      fail(err, "Impossibile cambiare il ruolo.");
+    }
+  }
+
+  async function handleDelete(u: AdminUser) {
+    if (!window.confirm(`Eliminare definitivamente l'account ${u.email}? Verranno cancellati anche i suoi link e i relativi click. L'operazione non si può annullare.`)) return;
+    setError(null);
+    try {
+      await deleteAdminUser(u.id);
+      await load();
+    } catch (err) {
+      fail(err, "Impossibile eliminare l'account.");
+    }
+  }
+
   async function savePartners(u: AdminUser) {
     setError(null);
     try {
@@ -297,9 +320,8 @@ export function TeamManagement() {
       <div>
         <h1 className="text-xl font-semibold">Crea Affiliato</h1>
         <p className="text-sm text-text-muted mt-1">
-          Crea gli account e assegna a ciascuno la rete che può vedere, dal singolo PVR alla filiera: puoi
-          combinare partner, filiere, agenti e punti vendita. Gli affiliati vedono solo ciò che gli è assegnato;
-          Super Admin e Affiliate Manager vedono tutto.
+          Crea gli account e assegna a ciascuno i partner (le sigle, come bpziogeorge) di cui può vedere la rete.
+          Gli affiliati vedono solo ciò che gli è assegnato; Super Admin e Affiliate Manager vedono tutto.
         </p>
       </div>
 
@@ -407,7 +429,22 @@ export function TeamManagement() {
                     <div className="text-xs text-text-muted">{u.email}</div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge tone="neutral">{ROLE_LABELS[u.role]}</Badge>
+                    {u.id === currentUser?.id ? (
+                      <Badge tone="neutral">{ROLE_LABELS[u.role]}</Badge>
+                    ) : (
+                      <select
+                        aria-label={`Ruolo di ${u.name}`}
+                        value={u.role}
+                        onChange={(e) => changeRole(u, e.target.value as UserRole)}
+                        className="text-xs bg-surface-base border border-surface-border rounded-md px-2 py-1"
+                      >
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {ROLE_LABELS[r]}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <Badge tone={u.active ? "green" : "warning"}>{u.active ? "attivo" : "disattivato"}</Badge>
                     {u.mustChangePassword && <Badge tone="warning">password temporanea</Badge>}
                     {u.id !== currentUser?.id && (
@@ -417,6 +454,9 @@ export function TeamManagement() {
                         </button>
                         <button onClick={() => handleReset(u)} className="text-xs px-2.5 py-1 rounded-md border border-surface-border hover:border-bp-green-light hover:text-bp-green-light transition-colors">
                           Reset password
+                        </button>
+                        <button onClick={() => handleDelete(u)} className="text-xs px-2.5 py-1 rounded-md border border-surface-border hover:border-red-400 hover:text-red-400 transition-colors">
+                          Elimina
                         </button>
                       </>
                     )}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
+import { useAuth } from "../context/AuthContext";
+import { MyEarnings } from "./MyEarnings";
 import { fetchCommissions } from "../lib/commissions";
 import type { CommissionRecord } from "../types";
 
@@ -21,7 +23,14 @@ const STATUS_LABELS: Record<CommissionRecord["status"], string> = {
   rejected: "rifiutata",
 };
 
+// Gli affiliati vedono i propri compensi mensili calcolati sugli accordi; lo staff mantiene il registro esistente.
 export function Commissions() {
+  const { currentUser } = useAuth();
+  const isStaff = currentUser?.role === "super_admin" || currentUser?.role === "affiliate_manager";
+  return isStaff ? <StaffCommissions /> : <MyEarnings />;
+}
+
+function StaffCommissions() {
   const [commissions, setCommissions] = useState<CommissionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

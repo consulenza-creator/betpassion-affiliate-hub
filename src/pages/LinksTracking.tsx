@@ -204,6 +204,17 @@ function LinkStatsPanel({ linkId }: { linkId: string }) {
   );
 }
 
+// Pagine di betpassion.it già pronte: il link porta la sigla partner nel parametro codicePresentatore
+const DESTINATIONS: { label: string; url: string }[] = [
+  { label: "Home", url: "https://www.betpassion.it/" },
+  { label: "Scommesse sportive", url: "https://www.betpassion.it/scommesse-sportive" },
+  { label: "Scommesse live", url: "https://www.betpassion.it/scommesse-sportive-live" },
+  { label: "Casinò", url: "https://www.betpassion.it/casino" },
+  { label: "Bonus di benvenuto (primo deposito)", url: "https://www.betpassion.it/bonus/bonus-benvenuto-primo-deposito" },
+  { label: "Registrazione", url: "https://www.betpassion.it/registrazione" },
+];
+const CUSTOM_DEST = "__custom__";
+
 function previewUrl(targetUrl: string, referralCode: string): string {
   if (!targetUrl) return "";
   try {
@@ -224,6 +235,7 @@ export function LinksTracking() {
 
   const [campaignName, setCampaignName] = useState("");
   const [targetUrl, setTargetUrl] = useState("https://www.betpassion.it/");
+  const [customDest, setCustomDest] = useState(false);
   const [referralCode, setReferralCode] = useState("");
   const [qrStyle, setQrStyle] = useState<QrStyle>("standard");
   const [submitting, setSubmitting] = useState(false);
@@ -338,18 +350,40 @@ export function LinksTracking() {
               />
             </div>
             <div>
-              <label htmlFor="targetUrl" className="block text-xs text-text-muted mb-1.5">
+              <label htmlFor="targetPage" className="block text-xs text-text-muted mb-1.5">
                 Pagina di destinazione (betpassion.it)
               </label>
-              <input
-                id="targetUrl"
-                type="url"
-                required
-                value={targetUrl}
-                onChange={(e) => setTargetUrl(e.target.value)}
+              <select
+                id="targetPage"
+                value={customDest || !DESTINATIONS.some((d) => d.url === targetUrl) ? CUSTOM_DEST : targetUrl}
+                onChange={(e) => {
+                  if (e.target.value === CUSTOM_DEST) {
+                    setCustomDest(true);
+                  } else {
+                    setCustomDest(false);
+                    setTargetUrl(e.target.value);
+                  }
+                }}
                 className={inputClass}
-                placeholder="https://www.betpassion.it/..."
-              />
+              >
+                {DESTINATIONS.map((d) => (
+                  <option key={d.url} value={d.url}>
+                    {d.label}
+                  </option>
+                ))}
+                <option value={CUSTOM_DEST}>Altra pagina...</option>
+              </select>
+              {(customDest || !DESTINATIONS.some((d) => d.url === targetUrl)) && (
+                <input
+                  id="targetUrl"
+                  type="url"
+                  required
+                  value={targetUrl}
+                  onChange={(e) => setTargetUrl(e.target.value)}
+                  className={`${inputClass} mt-2`}
+                  placeholder="https://www.betpassion.it/..."
+                />
+              )}
             </div>
             <div>
               <label htmlFor="referralCode" className="block text-xs text-text-muted mb-1.5">
